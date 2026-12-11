@@ -23,7 +23,7 @@ namespace web_telegram_bot
             {
                 try
                 {
-                    var now = DateTime.Now;
+                    var now = DateTime.UtcNow;
                     var nextRun = new DateTime(now.Year, now.Month, now.Day, 9, 0, 0);
 
                     if (now > nextRun)

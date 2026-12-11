@@ -30,6 +30,7 @@ builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlite(connect
 // загружаю переменные из файла .env
 Env.Load();
 string boToken = Environment.GetEnvironmentVariable("BOT_TOKEN");
+var port = Environment.GetEnvironmentVariable("PORT") ?? "8080";
 ReceiverOptions receiverOptions = new ReceiverOptions
 {
     AllowedUpdates = new[] // типы получаемых Update`ов
