@@ -8,6 +8,7 @@ using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
 using Telegram.Bot.Types.ReplyMarkups;
 using web_telegram_bot;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.ConfigureTelegramBot<Microsoft.AspNetCore.Http.Json.JsonOptions>(opt => opt.SerializerOptions);
@@ -15,6 +16,11 @@ builder.Services.AddControllers().AddJsonOptions(options =>
 {
     options.JsonSerializerOptions.DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull;
 });
+
+// получаем строку подключения к бд из файла конфигурации
+var connection = builder.Configuration.GetConnectionString("DefaultConnection");
+// добавляем контекст appcontext в качестве сервиса в приложение
+builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlite(connection));
 
 //List<Word> words =  new List<Word>();
 
@@ -40,12 +46,11 @@ ReceiverOptions receiverOptions = new ReceiverOptions
 using var cts = new CancellationTokenSource();
 var bot = new TelegramBotClient(boToken);
 builder.Services.AddSingleton<ITelegramBotClient>(bot);
-builder.Services.AddSingleton<ChatStorage>();
 builder.Services.AddSingleton<WordsService>();
 builder.Services.AddHostedService<ScheduleService>();
 
 var app = builder.Build();
-var chatStorage = app.Services.GetRequiredService<ChatStorage>();
+//var chatStorage = app.Services.GetRequiredService<ChatStorage>();
 var wordsService = app.Services.GetService<WordsService>();
 app.MapGet("/", () => "Hello World!");
 app.MapPost("/bot", (Update update) => HandleUpdate(update, wordsService));
@@ -94,13 +99,25 @@ async Task HandleUpdate(Update update, WordsService wordsService)
                                 // обрабатываем команду /start
                                 if (message.Text == "/start")
                                 {
+                                    using (var scope = app.Services.CreateScope())
+                                    {
+                                        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+                                        // Проверяем, нет ли уже такого идентификатора чата в БД
+                                        bool exists = await db.chats.AnyAsync(c => c.chatId == chat.Id);
+                                        if (!exists)
+                                        {
+                                            db.chats.Add(new ChatInfo { chatId = chat.Id, userId = user.Id, userName = user.FirstName });
+                                            await db.SaveChangesAsync();
+                                        }
+                                    }
                                     await bot.SendMessage(
                                         chat.Id,
                                         "Добро пожаловать! Бот для изучения английского языка \"Woody English\" постарается тебе помочь с освоением! Выбери с чего начать:",
                                         replyMarkup: replyKeyboard
                                     ); // передаем клавиатуру в параметр replyMarkup
 
-                                    chatStorage.AddChatId(chat.Id);
+                                    //chatStorage.AddChatId(chat.Id);
                                     return;
                                 }
 

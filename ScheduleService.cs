@@ -1,18 +1,19 @@
-﻿using Telegram.Bot;
+﻿using Microsoft.EntityFrameworkCore;
+using Telegram.Bot;
 
 namespace web_telegram_bot
 {
     public class ScheduleService : BackgroundService
     {
         private ITelegramBotClient botClient;
-        private ChatStorage chatStorage;
+        private IServiceScopeFactory scopeFactory;
         private Random random = new Random();
         private WordsService wordsService;
 
-        public ScheduleService(ITelegramBotClient botClient, ChatStorage chatStorage, WordsService wordsService)
+        public ScheduleService(ITelegramBotClient botClient, IServiceScopeFactory scopeFactory, WordsService wordsService)
         {
             this.botClient = botClient;
-            this.chatStorage = chatStorage;
+            this.scopeFactory = scopeFactory;
             this.wordsService = wordsService;
         }
 
@@ -23,7 +24,7 @@ namespace web_telegram_bot
                 try
                 {
                     var now = DateTime.Now;
-                    var nextRun = new DateTime(now.Year, now.Month, now.Day, now.Hour, now.Minute + 1, 31);
+                    var nextRun = new DateTime(now.Year, now.Month, now.Day, 9, 0, 0);
 
                     if (now > nextRun)
                     {
@@ -35,8 +36,15 @@ namespace web_telegram_bot
 
                     if (!stoppingToken.IsCancellationRequested)
                     {
+                        // Создаем scope для работы с DbContext
+                        using var scope = scopeFactory.CreateScope();
+                        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+                        var chatIds = await db.chats
+                            .Select(c => c.chatId)
+                            .ToListAsync(stoppingToken);
                         // Проходим по всем подписанным чатам
-                        foreach (var chatId in chatStorage.GetAllChats())
+                        foreach (var chatId in chatIds)
                         {
                             try
                             {
