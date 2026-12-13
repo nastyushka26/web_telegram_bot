@@ -53,12 +53,19 @@ builder.Services.AddHostedService<ScheduleService>();
 var app = builder.Build();
 //var chatStorage = app.Services.GetRequiredService<ChatStorage>();
 var wordsService = app.Services.GetService<WordsService>();
-app.MapGet("/", () => "Server of Woody English telegram bot is working!");
-app.MapPost("/bot", (Update update) => HandleUpdate(update, wordsService));
-await bot.SetWebhook("https://woodyenglish.runasp.net/bot",
-                      allowedUpdates: receiverOptions.AllowedUpdates, 
-                      dropPendingUpdates: receiverOptions.DropPendingUpdates);
+app.MapGet("/", () => Results.Ok("Bot is running"));
 
+app.MapPost("/bot", (Update update) => HandleUpdate(update, wordsService));
+try
+{
+    await bot.SetWebhook("https://woodyenglish.runasp.net/bot",
+                          allowedUpdates: receiverOptions.AllowedUpdates,
+                          dropPendingUpdates: receiverOptions.DropPendingUpdates);
+}
+catch (Exception ex)
+{
+    Console.WriteLine($"Webhook setup skipped: {ex.Message}");
+}
 app.Run();
 
 async Task HandleUpdate(Update update, WordsService wordsService)
