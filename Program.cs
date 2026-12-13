@@ -53,7 +53,7 @@ builder.Services.AddHostedService<ScheduleService>();
 var app = builder.Build();
 //var chatStorage = app.Services.GetRequiredService<ChatStorage>();
 var wordsService = app.Services.GetService<WordsService>();
-app.MapGet("/", () => "Hello World!");
+app.MapGet("/", () => "Server of Woody English telegram bot is working!");
 app.MapPost("/bot", (Update update) => HandleUpdate(update, wordsService));
 await bot.SetWebhook("https://pranker-evaluator-april.ngrok-free.dev/bot",
                       allowedUpdates: receiverOptions.AllowedUpdates, 
