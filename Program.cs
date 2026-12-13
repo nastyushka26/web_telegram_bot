@@ -55,7 +55,7 @@ var app = builder.Build();
 var wordsService = app.Services.GetService<WordsService>();
 app.MapGet("/", () => "Server of Woody English telegram bot is working!");
 app.MapPost("/bot", (Update update) => HandleUpdate(update, wordsService));
-await bot.SetWebhook("https://pranker-evaluator-april.ngrok-free.dev/bot",
+await bot.SetWebhook("https://woodyenglish.runasp.net/bot",
                       allowedUpdates: receiverOptions.AllowedUpdates, 
                       dropPendingUpdates: receiverOptions.DropPendingUpdates);
 

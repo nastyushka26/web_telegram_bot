@@ -50,7 +50,7 @@ namespace web_telegram_bot
                             {
                                 await botClient.SendMessage(
                                     chatId: chatId,
-                                    text: "Доброе утро! Время учить новые слова 😍",
+                                    text: "Привет, друг! Время учить новые слова 😍",
                                     cancellationToken: stoppingToken);
                                 await botClient.SendNewWord(chatId, random, wordsService);
 
