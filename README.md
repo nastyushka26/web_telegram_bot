@@ -25,7 +25,7 @@
 ### Local Setup
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com
+   git clone https://github.com/nastyushka26/web_telegram_bot
    cd web_telegram_bot
    ```
 
