@@ -1,6 +1,6 @@
 # Woody English — Telegram Bot for Learning English 🐳
 
-**Woody English** ([@woody_eng_bot](https://t.me)) is a Telegram bot built with **ASP.NET Core 9** that helps users expand their English vocabulary through daily scheduled lessons and interactive mini-quizzes.
+**Woody English** ([@woody_eng_bot](https://t.me/woody_eng_bot)) is a Telegram bot built with **ASP.NET Core 9** that helps users expand their English vocabulary through daily scheduled lessons and interactive mini-quizzes.
 
 ## ✨ Features
 * **Daily Scheduled Broadcasts:** Automatically sends new English words, usage examples, and translations every morning using a custom `BackgroundService`.
